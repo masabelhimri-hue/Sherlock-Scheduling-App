@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sherlock" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0C0B09" />
+  <title>Sherlock Home Inspector</title>
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:       #0C0B09;
+      --cream:    #F0EAD8;
+      --amber:    #C8912A;
+      --amber-dim:#8A6118;
+      --border:   rgba(200,145,42,0.25);
+      --serif:    'Playfair Display', Georgia, serif;
+      --mono:     'DM Mono', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--mono);
+      overflow: hidden;
+    }
+
+    /* ── SHELL ── */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+
+    .brand-name span {
+      color: var(--amber);
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber-dim);
+      font-weight: 300;
+    }
+
+    .header-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .badge-label {
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      opacity: 0.7;
+    }
+
+    .badge-line {
+      width: 32px;
+      height: 1px;
+      background: var(--amber);
+      opacity: 0.4;
+    }
+
+    /* ── TICKER ── */
+    .ticker-bar {
+      flex-shrink: 0;
+      background: var(--amber);
+      overflow: hidden;
+      height: 26px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 28s linear infinite;
+    }
+
+    .ticker-track span {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bg);
+      padding: 0 2.5rem;
+    }
+
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── SCHEDULER FRAME ── */
+    .scheduler-wrap {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scheduler-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    /* ── LOADING OVERLAY ── */
+    .loader {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 5;
+      transition: opacity 0.6s ease;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-icon {
+      font-family: var(--serif);
+      font-size: 2.8rem;
+      color: var(--amber);
+      line-height: 1;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .loader-text {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream);
+      opacity: 0.5;
+    }
+
+    .loader-bar {
+      width: 120px;
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loader-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -40%;
+      width: 40%;
+      height: 100%;
+      background: var(--amber);
+      animation: scan 1.4s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0%   { left: -40%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.5; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .footer-left {
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      opacity: 0.3;
+    }
+
+    .footer-right {
+      font-family: var(--mono);
+      font-size: 0.52rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      opacity: 0.6;
+    }
+
+    /* ── INSTALL PROMPT ── */
+    #install-prompt {
+      position: fixed;
+      bottom: 60px;
+      left: 16px;
+      right: 16px;
+      background: #1A1814;
+      border: 1px solid var(--amber);
+      padding: 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+
+    #install-prompt.visible { display: flex; }
+
+    .prompt-title {
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      color: var(--cream);
+    }
+
+    .prompt-body {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      opacity: 0.6;
+      line-height: 1.6;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-install {
+      flex: 1;
+      padding: 10px;
+      background: var(--amber);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-dismiss {
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--cream);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      opacity: 0.5;
+    }
+
+    /* ── iOS INSTALL HINT ── */
+    #ios-hint {
+      position: fixed;
+      bottom: 60px;
+      left: 16px;
+      right: 16px;
+      background: #1A1814;
+      border: 1px solid var(--amber);
+      padding: 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    #ios-hint.visible { display: flex; }
+
+    #ios-hint .prompt-body { font-size: 0.65rem; }
+
+    .ios-steps {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--amber);
+      opacity: 0.9;
+      line-height: 2;
+      letter-spacing: 0.06em;
+    }
+
+    .close-hint {
+      align-self: flex-end;
+      background: none;
+      border: none;
+      color: var(--cream);
+      opacity: 0.4;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-name">Sherlock <span>Home</span></div>
+      <div class="brand-sub">Inspector — Schedule Inspection</div>
+    </div>
+    <div class="header-badge">
+      <div class="badge-label">Est. WA</div>
+      <div class="badge-line"></div>
+    </div>
+  </header>
+
+  <!-- TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-track">
+      <span>Book Your Inspection</span>
+      <span>·</span>
+      <span>WA State Licensed Inspector</span>
+      <span>·</span>
+      <span>Full Home · Sewer Scope · Radon</span>
+      <span>·</span>
+      <span>Sherlock Home Inspector</span>
+      <span>·</span>
+      <span>Book Your Inspection</span>
+      <span>·</span>
+      <span>WA State Licensed Inspector</span>
+      <span>·</span>
+      <span>Full Home · Sewer Scope · Radon</span>
+      <span>·</span>
+      <span>Sherlock Home Inspector</span>
+      <span>·</span>
+    </div>
+  </div>
+
+  <!-- SCHEDULER -->
+  <div class="scheduler-wrap">
+    <div class="loader" id="loader">
+      <div class="loader-icon">⌕</div>
+      <div class="loader-text">Loading Scheduler</div>
+      <div class="loader-bar"></div>
+    </div>
+    <iframe
+      id="spectora-frame"
+      src="https://app.spectora.com/home-inspectors/my-inspection-company-14d5ef411f/schedule?iframe=1"
+      title="Schedule an Inspection"
+      loading="lazy"
+      onload="document.getElementById('loader').classList.add('hidden')"
+    ></iframe>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">Sherlock Home Inspector</div>
+    <div class="footer-right">WA State Licensed</div>
+  </footer>
+
+</div>
+
+<!-- ANDROID INSTALL PROMPT -->
+<div id="install-prompt">
+  <div class="prompt-title">Add to Home Screen</div>
+  <div class="prompt-body">Install this app for one-tap access to book inspections — no browser needed.</div>
+  <div class="prompt-actions">
+    <button class="btn-install" id="btn-install">Install App</button>
+    <button class="btn-dismiss" id="btn-dismiss">Not Now</button>
+  </div>
+</div>
+
+<!-- iOS INSTALL HINT -->
+<div id="ios-hint">
+  <div class="prompt-title">Add to Home Screen</div>
+  <div class="prompt-body">Install this app for one-tap booking access:</div>
+  <div class="ios-steps">
+    1. Tap the Share button ↑ in Safari<br>
+    2. Scroll down and tap "Add to Home Screen"<br>
+    3. Tap "Add" — done.
+  </div>
+  <button class="close-hint" id="close-ios">Dismiss</button>
+</div>
+
+<script>
+  // ── PWA SERVICE WORKER ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // ── ANDROID INSTALL PROMPT ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const alreadyDismissed = localStorage.getItem('installDismissed');
+    if (!alreadyDismissed) {
+      document.getElementById('install-prompt').classList.add('visible');
+    }
+  });
+
+  document.getElementById('btn-install')?.addEventListener('click', () => {
+    document.getElementById('install-prompt').classList.remove('visible');
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    }
+  });
+
+  document.getElementById('btn-dismiss')?.addEventListener('click', () => {
+    document.getElementById('install-prompt').classList.remove('visible');
+    localStorage.setItem('installDismissed', '1');
+  });
+
+  // ── iOS INSTALL HINT ──
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  const iosDismissed = localStorage.getItem('iosDismissed');
+
+  if (isIos && !isInStandaloneMode && !iosDismissed) {
+    setTimeout(() => {
+      document.getElementById('ios-hint').classList.add('visible');
+    }, 2500);
+  }
+
+  document.getElementById('close-ios')?.addEventListener('click', () => {
+    document.getElementById('ios-hint').classList.remove('visible');
+    localStorage.setItem('iosDismissed', '1');
+  });
+
+  // ── FALLBACK LOADER HIDE ──
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 6000);
+</script>
+</body>
+</html>
